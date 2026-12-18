@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Pulse OBD2</title>
+<meta name="claude:search" content="Application de diagnostic automobile OBD2 pour adaptateur ELM327 Bluetooth LE. Affiche en direct le régime, la vitesse, la température, la charge moteur, la consommation et les corrections carburant. Scanne les calculateurs du bus CAN et lit leurs défauts (UDS, KWP, requête brute). Fenêtre de connexion Bluetooth guidée. Estime la puissance et le couple (valeurs du calculateur ou essai en accélération). Chaque code défaut est cliquable et ouvre une recherche web pour la réparation. Compatible toutes marques en OBD2, avec lecture de tous les calculateurs d’émissions. Section codage avec sauvegarde, écriture contrôlée et restauration. Lit les codes défaut (confirmés, en attente, permanents) avec leur description, efface les codes, et donne le bilan véhicule : voyant, moniteurs de contrôle, VIN, données figées. Fonctionne sur Chrome Android. Mode démo inclus.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#eef1f4;--card:#fff;--tx:#1a2230;--mu:#5d6b7a;--ac:#b36b00;--wn:#c62d22;--ln:#d5dbe2;color-scheme:light;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161c24;--card:#1f2833;--tx:#e8edf2;--mu:#8b98a7;--ac:#ffb000;--wn:#ff5a4f;--ln:#2e3a48;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#161c24;--card:#1f2833;--tx:#e8edf2;--mu:#8b98a7;--ac:#ffb000;--wn:#ff5a4f;--ln:#2e3a48;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 Bahnschrift,"DIN Alternate","Roboto Condensed",system-ui,sans-serif;max-width:560px;margin-inline:auto;padding:14px}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+h1{font-size:20px;margin:0;font-weight:700;letter-spacing:.02em}
+#st{color:var(--mu);font-size:14px}
+button{font:inherit;font-weight:600;border:1px solid var(--ln);background:var(--card);color:var(--tx);border-radius:8px;padding:11px 16px;cursor:pointer}
+button.p{background:var(--ac);color:#111;border-color:var(--ac)}
+button:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.hero{background:var(--card);border-radius:14px;padding:18px;margin-bottom:12px;border:1px solid var(--ln)}
+.big{display:flex;justify-content:space-between;align-items:flex-end}
+.num{font-size:64px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.u{color:var(--mu);font-size:15px;margin-left:4px}
+.bar{height:14px;background:var(--bg);border-radius:7px;margin:14px 0 4px;overflow:hidden}
+#bf{height:100%;width:0;background:var(--ac);transition:width .12s linear}
+#bf.red{background:var(--wn)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.t{background:var(--card);border:1px solid var(--ln);border-radius:10px;padding:12px 14px}
+.t b{display:block;font-size:28px;font-variant-numeric:tabular-nums;line-height:1.15}
+.t span{color:var(--mu);font-size:14px}
+.t.w{border-color:var(--wn)}.t.w b{color:var(--wn)}
+section{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:16px;margin-bottom:12px}
+h2{font-size:17px;margin:0 0 10px}
+#dtc div{padding:8px 0;border-top:1px solid var(--ln);font-variant-numeric:tabular-nums}
+#dtc div:first-child{border-top:0}
+.m{color:var(--mu);font-size:14px;margin:8px 0 0}
+#log{font-size:13px;color:var(--mu);max-height:90px;overflow:auto;white-space:pre-wrap}
+.tabs{display:flex;gap:6px;margin-bottom:12px}.tabs button{flex:1;padding:11px 4px}.tabs .on{background:var(--ac);color:#111;border-color:var(--ac)}[hidden]{display:none!important}input{font:inherit;padding:10px;border:1px solid var(--ln);border-radius:8px;background:var(--bg);color:var(--tx);min-width:0;flex:1}#mods div,#mout div{padding:6px 0;border-top:1px solid var(--ln)}.bad{color:var(--wn)}select{font:inherit;padding:10px;border:1px solid var(--ln);border-radius:8px;background:var(--bg);color:var(--tx)}.tabs button{font-size:13px;padding:11px 2px}a.dtc{color:var(--ac);font-weight:700;text-decoration:underline}#mdl{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}.box{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:18px;width:100%;max-width:400px}#ml{list-style:none;padding:0;margin:10px 0}#ml li{padding:5px 0;color:var(--mu)}#ml li.ok{color:var(--tx)}#ml li.on{color:var(--ac);font-weight:700}.tabs{flex-wrap:wrap}.tabs button{flex:1 0 30%}label{display:block;flex:1;color:var(--mu);font-size:14px}label input{width:100%;margin-top:2px}svg{max-width:100%}#info div{padding:6px 0;border-top:1px solid var(--ln)}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Pulse OBD2</h1><div id="st">Non connecté</div></div>
+  <div class="row"><button class="p" id="bc">Connecter</button><button id="bd">Démo</button></div>
+</header>
+
+<nav class="tabs"><button data-t="live">Direct</button><button data-t="dtc">Défauts</button><button data-t="info">Véhicule</button><button data-t="mod">Modules</button><button data-t="cod">Codage</button><button data-t="pow">Puissance</button></nav>
+<div class="hero">
+  <div class="big">
+    <div><span class="num" id="rpm">–</span><span class="u">tr/min</span></div>
+    <div><span class="num" id="spd">–</span><span class="u">km/h</span></div>
+  </div>
+  <div class="bar"><div id="bf"></div></div>
+  <div class="m" id="hz"></div>
+</div>
+
+<div class="grid">
+  <div class="t" id="tc"><b id="cool">–</b><span>Liquide de refroidissement °C</span></div>
+  <div class="t"><b id="load">–</b><span>Charge moteur %</span></div>
+  <div class="t"><b id="thr">–</b><span>Accélérateur %</span></div>
+  <div class="t"><b id="iat">–</b><span>Air d’admission °C</span></div>
+  <div class="t" id="tv"><b id="volt">–</b><span>Tension V</span></div>
+  <div class="t"><b id="conso">–</b><span id="cu">Consommation</span></div>
+  <div class="t"><b id="stft">–</b><span>Correction carburant court terme %</span></div>
+  <div class="t"><b id="ltft">–</b><span>Correction carburant long terme %</span></div>
+</div>
+
+<section>
+  <h2>Codes défaut</h2><input id="veh" placeholder="Véhicule (ex. Peugeot 3008 2018) pour des liens plus précis" style="width:100%;margin-bottom:8px">
+  <div class="row"><button id="br">Confirmés</button><button id="bp">En attente</button><button id="bm">Permanents</button><button id="ba">Tous les calculateurs</button><button id="bx">Effacer</button></div>
+  <div id="dtc"><p class="m">Aucune lecture pour l’instant.</p></div>
+</section>
+
+<section>
+  <h2>Journal</h2>
+  <div id="log"></div>
+</section>
+
+<section data-p="info"><h2>Véhicule</h2><div class="row"><button id="bi">Lire le bilan complet</button></div><div id="info"><p class="m">Voyant, moniteurs de contrôle, VIN et données figées au moment d’un défaut.</p></div></section>
+<section data-p="mod" hidden><h2>Modules</h2><p class="m">Scan des calculateurs sur le bus CAN, en lecture seule. Compter environ 1 minute.</p><div class="row"><button id="bs">Scanner</button><select id="pr"><option value="6">CAN 500 kb/s</option><option value="8">CAN 250 kb/s</option></select></div><p class="m" id="sp"></p><div id="mods"></div><h2 style="margin-top:14px">Lire un module</h2><div class="row"><button id="pb">BPGA (731 → 711)</button><button id="ps">BSI (752 → 652)</button></div><p class="m">Identifiants publiés pour des familles PSA : à confirmer par le scan sur votre voiture.</p><div class="row"><input id="mt" placeholder="Émission (ex. 6A8)" maxlength="3"><input id="mr" placeholder="Réponse (ex. 688)" maxlength="3"></div><div class="row" style="margin-top:8px"><button id="bu">Défauts UDS</button><button id="bk">Défauts KWP</button></div><div class="row" style="margin-top:8px"><input id="mq" placeholder="Requête brute (ex. 1902FF)"><button id="bq">Envoyer</button></div><div id="mout"></div></section>
+<section data-p="cod" hidden><h2>Codage</h2><p class="m">Utilise le module choisi dans l’onglet Modules. L’écriture est refusée tant que la valeur d’origine n’a pas été lue et sauvegardée, ou si la tension est sous 12,4 V.</p><div class="row"><select id="cp"><option value="u">UDS (22 / 2E)</option><option value="k">KWP (21 / 3B)</option></select><input id="cd" placeholder="Identifiant (ex. F190)" maxlength="4"></div><div class="row" style="margin-top:8px"><button id="cr">Lire et sauvegarder</button></div><div class="row" style="margin-top:8px"><input id="cv" placeholder="Nouvelle valeur (octets hex)"></div><div class="row" style="margin-top:8px"><input id="cc" placeholder="Tapez CODER pour confirmer"><button id="cw">Écrire</button></div><div class="row" style="margin-top:8px"><button id="cb">Restaurer l’original</button></div><div id="cout"></div></section>
+<section data-p="pow" hidden><h2>Puissance et couple</h2><div class="grid"><div class="t"><b id="pw">–</b><span>Chevaux</span></div><div class="t"><b id="tq">–</b><span>Couple (Nm)</span></div></div><details><summary>Réglages de l’essai</summary><div class="row"><label>Masse (kg)<input id="pm" type="number" value="1500"></label><label>SCx (m²)<input id="ps" type="number" step="0.05" value="0.7"></label></div><div class="row" style="margin-top:8px"><label>Roulement<input id="pc" type="number" step="0.001" value="0.012"></label><label>Pertes transmission %<input id="pl" type="number" value="15"></label></div></details><div class="row" style="margin-top:10px"><button class="p" id="pg">Démarrer l’essai</button></div><div id="pout"></div></section>
+<div id="mdl" hidden><div class="box"><h2 id="mh">Connexion</h2><ul id="ml"></ul><p class="m" id="mm"></p><div class="row" style="margin-top:12px"><button class="p" id="mgo">Rechercher</button><button id="mx">Fermer</button></div></div></div>
+<script>
+const $=id=>document.getElementById(id);
+const SVC=['0000fff0-0000-1000-8000-00805f9b34fb','0000ffe0-0000-1000-8000-00805f9b34fb','e7810a71-73ae-499d-8c15-faa9aef0c3f2','000018f0-0000-1000-8000-00805f9b34fb','0000ae00-0000-1000-8000-00805f9b34fb','0000abf0-0000-1000-8000-00805f9b34fb','49535343-fe7d-4ae5-8fa9-9fafd205e455','6e400001-b5a3-f393-e0a9-e50e24dcca9e','00035b03-58e6-07dd-021a-08123a000300','0000fff0-0000-1000-8000-00805f9b34fb'];
+const PID={'0C':[2,b=>(b[0]*256+b[1])/4,'rpm',0],'0D':[1,b=>b[0],'spd',0],'05':[1,b=>b[0]-40,'cool',0],'04':[1,b=>b[0]*100/255,'load',0],'11':[1,b=>b[0]*100/255,'thr',0],'0F':[1,b=>b[0]-40,'iat',0],'42':[2,b=>(b[0]*256+b[1])/1000,'volt',1],'10':[2,b=>(b[0]*256+b[1])/100,'maf',2],'06':[1,b=>(b[0]-128)*100/128,'stft',0],'07':[1,b=>(b[0]-128)*100/128,'ltft',0]};
+const V={};let dev,tx,rx,buf='',pend=null,live=false,single=false,demo=null,cycles=0,t0=0;
+
+function log(s){const l=$('log');l.textContent=(new Date().toLocaleTimeString()+' '+s+'\n')+l.textContent.slice(0,1500)}
+function status(s){$('st').textContent=s}
+
+/* Affichage */
+function render(){
+  const f=(k,d=0)=>V[k]==null?'–':V[k].toFixed(d);
+  $('rpm').textContent=V.rpm==null?'–':Math.round(V.rpm);
+  $('spd').textContent=f('spd');
+  $('cool').textContent=f('cool');$('load').textContent=f('load');$('thr').textContent=f('thr');
+  $('iat').textContent=f('iat');$('volt').textContent=f('volt',1);$('stft').textContent=f('stft',1);$('ltft').textContent=f('ltft',1);
+  const p=Math.min(100,(V.rpm||0)/70);$('bf').style.width=p+'%';$('bf').className=(V.rpm||0)>5500?'red':'';
+  $('tc').className='t'+(V.cool>105?' w':'');
+  $('tv').className='t'+(V.volt<11.8?' w':'');
+  if(V.maf!=null){const lh=V.maf*0.3309; // essence : 14,7 × 740 g/L
+    if(V.spd>3){$('conso').textContent=(lh/V.spd*100).toFixed(1);$('cu').textContent='Consommation L/100 km'}
+    else{$('conso').textContent=lh.toFixed(1);$('cu').textContent='Consommation L/h (essence)'}}
+  if(t0&&cycles>2){$('hz').textContent=(cycles/((Date.now()-t0)/1000)).toFixed(1)+' mises à jour/s'}
+}
+
+/* Bluetooth */
+function onData(e){
+  buf+=new TextDecoder().decode(e.target.value);
+  if(buf.includes('>')){const r=buf.replace('>','');buf='';if(pend){const p=pend;pend=null;p(r)}}
+}
+function send(cmd,ms=4000){
+  return new Promise((ok,ko)=>{
+    const t=setTimeout(()=>{pend=null;ko(new Error('délai dépassé : '+cmd))},ms);
+    pend=r=>{clearTimeout(t);ok(r)};
+    const d=new TextEncoder().encode(cmd+'\r');
+    (tx.properties.writeWithoutResponse?tx.writeValueWithoutResponse(d):tx.writeValue(d)).catch(ko);
+  });
+}
+function hexBytes(r){
+  const h=r.replace(/SEARCHING\.\.\.|BUS INIT[^\r\n]*/g,'').split(/[\r\n]+/).filter(l=>!/^[0-9A-F]{3}$/i.test(l.trim())).map(l=>l.replace(/^[0-9A-F]:/,'').replace(/[^0-9A-F]/gi,'')).join('');
+  const out=[];for(let i=0;i+1<h.length;i+=2)out.push(parseInt(h.substr(i,2),16));return out;
+}
+function parse(r){ // réponse mode 01, une ou plusieurs PID
+  const b=hexBytes(r);let i=b.indexOf(0x41),n=0;if(i<0)return 0;i++;
+  while(i<b.length){const k=b[i].toString(16).toUpperCase().padStart(2,'0'),s=PID[k];if(!s)break;
+    const d=b.slice(i+1,i+1+s[0]);if(d.length<s[0])break;V[s[2]]=s[1](d);i+=1+s[0];n++}
+  return n;
+}
+async function query(list){
+  if(!single){
+    const r=await send('01'+list.join('')+'1'); // le « 1 » final accélère l’adaptateur
+    const n=parse(r);if(n>=list.length)return;
+    if(list.length>1){single=true;log('Requêtes groupées refusées, passage en mode simple')}
+  }
+  for(const p of list){parse(await send('01'+p+'1'))}
+}
+async function connect(){
+  if(!navigator.bluetooth){done(false,'Bluetooth web indisponible. Ouvrez la page dans Chrome sur Android ou Bluefy sur iPhone.');return}
+  try{
+    stopDemo();
+    tx=rx=null;buf='';step(0);dev=await Promise.race([navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:SVC}),new Promise((_,ko)=>setTimeout(()=>ko(new Error('Le navigateur n’a renvoyé aucun appareil après la sélection. Essayez dans Bluefy (iPhone) ou Chrome (Android).')),60000))]);step(1);
+    dev.addEventListener('gattserverdisconnected',()=>{live=false;status('Déconnecté');$('bc').textContent='Connecter'});
+    status('Connexion…');
+    const srv=await dev.gatt.connect();
+    for(const s of await srv.getPrimaryServices()){
+      for(const c of await s.getCharacteristics()){
+        const p=c.properties;
+        if((p.notify||p.indicate)&&!rx)rx=c;
+        if((p.write||p.writeWithoutResponse)&&!tx)tx=c;
+      }
+      if(rx&&tx)break;
+    }
+    if(!rx||!tx)throw new Error('Aucune caractéristique série trouvée (adaptateur non BLE ?)');
+    await rx.startNotifications();rx.addEventListener('characteristicvaluechanged',onData);
+    step(2);for(const c of ['ATZ','ATE0','ATL0','ATS0','ATH0','ATSP0']){await send(c,6000)}step(3);
+    await send('0100',15000);step(4);
+    live=true;single=false;cycles=0;t0=Date.now();
+    status('Connecté : '+(dev.name||'adaptateur'));done(true);$('bc').textContent='Déconnecter';log('Prêt');
+    poll();
+  }catch(e){status('Échec de connexion');log(e.message);done(false,e.message)}
+}
+async function poll(){
+  let n=0;
+  while(live){
+    try{
+      await query(['0C','0D']);rec();if(n%5===0)try{parse(await send('0162631'))}catch(e){}
+      if(n%3===0)await query(['10','04','11']);
+      if(n%10===0)await query(['05','0F','42','06','07']);
+      n++;cycles++;render();
+    }catch(e){log(e.message);await new Promise(r=>setTimeout(r,300))}
+  }
+}
+function disconnect(){live=false;if(dev&&dev.gatt.connected)dev.gatt.disconnect();tx=rx=null}
+
+/* Codes défaut */
+function decode(b){
+  const L='PCBU'[b[0]>>6],h=n=>n.toString(16).toUpperCase();
+  return L+((b[0]>>4)&3)+h(b[0]&15)+h(b[1]>>4)+h(b[1]&15);
+}
+async function readDtc(){
+  if(!live){log('Connectez l’adaptateur d’abord');return}
+  live=false;await new Promise(r=>setTimeout(r,400));
+  try{
+    const r=await send('03',8000);let b=hexBytes(r);const i=b.indexOf(0x43);b=i<0?[]:b.slice(i+1);
+    if(b.length%2)b=b.slice(1); // octet de comptage sur CAN
+    const out=[];for(let k=0;k+1<b.length;k+=2){if(b[k]||b[k+1])out.push(decode([b[k],b[k+1]]))}
+    $('dtc').innerHTML=out.length?out.map(c=>'<div>'+c+'</div>').join(''):'<p class="m">Aucun code défaut enregistré.</p>';
+    log(out.length+' code(s) lu(s)');
+  }catch(e){log(e.message)}
+  live=true;poll();
+}
+let armed=false;
+async function clearDtc(){
+  if(!live)return;
+  if(!armed){armed=true;$('bx').textContent='Confirmer l’effacement';setTimeout(()=>{armed=false;$('bx').textContent='Effacer'},4000);return}
+  armed=false;$('bx').textContent='Effacer';live=false;await new Promise(r=>setTimeout(r,400));
+  try{await send('04',8000);$('dtc').innerHTML='<p class="m">Codes effacés.</p>';log('Codes effacés')}catch(e){log(e.message)}
+  live=true;poll();
+}
+
+/* Démo */
+function startDemo(){
+  if(live)return;let t=0;t0=Date.now();cycles=0;status('Mode démo');
+  demo=setInterval(()=>{t+=.08;cycles++;
+    V.rpm=1500+1800*(Math.sin(t)+1);V.spd=Math.max(0,60+50*Math.sin(t*.7));V.cool=Math.min(92,40+t*2);
+    V.load=30+25*Math.sin(t*1.3);V.thr=20+15*Math.sin(t);V.iat=24;V.volt=14.1;V.maf=8+6*Math.sin(t);render()},120);
+  $('bd').textContent='Arrêter';
+}
+function stopDemo(){if(demo){clearInterval(demo);demo=null;$('bd').textContent='Démo';status('Non connecté')}}
+
+$('bc').onclick=()=>live?disconnect():openPop();
+$('bd').onclick=()=>demo?stopDemo():startDemo();
+const CD={P0011:'Calage arbre à cames trop avancé',P0016:'Corrélation vilebrequin / arbre à cames',P0087:'Pression du rail trop basse',P0101:'Débitmètre d’air : plage incohérente',P0102:'Débitmètre d’air : signal bas',P0103:'Débitmètre d’air : signal haut',P0106:'Pression d’admission : plage incohérente',P0113:'Température air d’admission : signal haut',P0117:'Température liquide : signal bas',P0118:'Température liquide : signal haut',P0130:'Sonde lambda 1 : circuit défaillant',P0133:'Sonde lambda 1 : réponse lente',P0135:'Chauffage sonde lambda 1 : défaut',P0141:'Chauffage sonde lambda 2 : défaut',P0171:'Mélange trop pauvre (banc 1)',P0172:'Mélange trop riche (banc 1)',P0174:'Mélange trop pauvre (banc 2)',P0175:'Mélange trop riche (banc 2)',P0234:'Suralimentation excessive',P0299:'Suralimentation insuffisante',P0300:'Ratés d’allumage multiples',P0301:'Raté d’allumage cylindre 1',P0302:'Raté d’allumage cylindre 2',P0303:'Raté d’allumage cylindre 3',P0304:'Raté d’allumage cylindre 4',P0335:'Capteur de vilebrequin : circuit',P0340:'Capteur d’arbre à cames : circuit',P0380:'Circuit des bougies de préchauffage',P0401:'EGR : débit insuffisant',P0402:'EGR : débit excessif',P0420:'Catalyseur : efficacité insuffisante (banc 1)',P0430:'Catalyseur : efficacité insuffisante (banc 2)',P0442:'EVAP : petite fuite',P0455:'EVAP : grosse fuite (bouchon de réservoir ?)',P0456:'EVAP : très petite fuite',P0500:'Capteur de vitesse du véhicule',P0505:'Régulation du ralenti',P0562:'Tension du système trop basse',P0563:'Tension du système trop haute',P0606:'Calculateur moteur : défaut interne',P0700:'Boîte de vitesses : défaut signalé',P2002:'Filtre à particules : efficacité insuffisante',P2463:'Filtre à particules : suie accumulée'};
+const AREA={P:{0:'Mesure air / carburant',1:'Mesure air / carburant',2:'Injection',3:'Allumage / ratés',4:'Contrôle des émissions',5:'Vitesse, ralenti, auxiliaires',6:'Calculateur et sorties',7:'Transmission',8:'Transmission',9:'Transmission'},C:'Châssis (ABS, direction, suspension)',B:'Carrosserie / confort',U:'Communication réseau'};
+const desc=c=>CD[c]||((c[1]==='1'||c[1]==='3'?'Code constructeur. ':'')+'Famille : '+(c[0]==='P'?AREA.P[c[2]]||'groupe motopropulseur':AREA[c[0]]));
+async function paused(fn){if(!tx){log('Connectez l’adaptateur d’abord');return}const was=live;live=false;await new Promise(r=>setTimeout(r,500));try{await fn()}catch(e){log(e.message)}if(was){live=true;poll()}}
+function codesFrom(r,h){let b=hexBytes(r);const i=b.indexOf(h);b=i<0?[]:b.slice(i+1);if(b.length%2)b=b.slice(1);const o=[];for(let k=0;k+1<b.length;k+=2)if(b[k]||b[k+1])o.push(decode([b[k],b[k+1]]));return o}
+const readCodes=(m,h,t)=>paused(async()=>{const o=codesFrom(await send(m,8000),h);$('dtc').innerHTML='<p class="m">'+t+' : '+o.length+' code(s)</p>'+o.map(c=>'<div><b>'+c+'</b> '+desc(c)+'</div>').join('');log(t+' : '+o.length)});
+const MON=['Ratés d’allumage','Circuit carburant','Composants'],SP=['Catalyseur','Catalyseur chauffé','Évaporation (EVAP)','Air secondaire','Climatisation','Sonde lambda','Chauffage sonde lambda','EGR'],CI=['Catalyseur NMHC','Catalyseur NOx / SCR','','Suralimentation','','Capteur gaz d’échappement','Filtre à particules','EGR'];
+const readInfo=()=>paused(async()=>{
+  let h='';
+  let b=hexBytes(await send('0101',6000)),i=b.indexOf(0x41);
+  if(i>=0&&b[i+1]===1){const[a,B,C,D]=b.slice(i+2,i+6),its=[];
+    h+='<div><b>Voyant moteur</b> : '+(a&128?'allumé':'éteint')+', '+(a&127)+' code(s)</div>';
+    [0,1,2].forEach(k=>{if(B>>k&1)its.push([MON[k],!(B>>(k+4)&1)])});
+    (B&8?CI:SP).forEach((n,k)=>{if(n&&(C>>k&1))its.push([n,!(D>>k&1)])});
+    h+='<p class="m"><b>Moniteurs de contrôle</b></p>'+its.map(([n,ok])=>'<div>'+n+' : <b style="color:var(--'+(ok?'ac':'wn')+')">'+(ok?'prêt':'non prêt')+'</b></div>').join('')}
+  try{b=hexBytes(await send('0902',8000));i=b.findIndex((x,k)=>x===0x49&&b[k+1]===2);
+    const v=i<0?'':String.fromCharCode(...b.slice(i+3,i+20).filter(x=>x>31&&x<127));if(v)h+='<p class="m"><b>VIN</b></p><div>'+v+'</div>'}catch(e){log('VIN indisponible')}
+  let ff='';
+  for(const[p,n,u]of[['0C','Régime','tr/min'],['0D','Vitesse','km/h'],['05','Liquide','°C'],['04','Charge','%']]){
+    try{const bb=hexBytes(await send('02'+p+'00',5000)),j=bb.indexOf(0x42),s=PID[p];
+      if(j>=0&&bb[j+1]===parseInt(p,16)){const d=bb.slice(j+3,j+3+s[0]);if(d.length===s[0])ff+='<div>'+n+' : '+s[1](d).toFixed(0)+' '+u+'</div>'}}catch(e){}}
+  h+='<p class="m"><b>Données figées (au moment du défaut)</b></p>'+(ff||'<div>Aucune donnée enregistrée</div>');
+  $('info').innerHTML=h;log('Bilan lu');
+});
+function tab(t){document.querySelectorAll('[data-p]').forEach(p=>p.hidden=p.dataset.p!==t);document.querySelectorAll('[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===t))}
+document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>tab(b.dataset.t));
+document.querySelectorAll('.hero,.grid').forEach(e=>e.dataset.p='live');
+$('br').closest('section').dataset.p='dtc';
+document.body.appendChild($('log').closest('section'));
+$('br').onclick=()=>readCodes('03',0x43,'Confirmés');$('bp').onclick=()=>readCodes('07',0x47,'En attente');$('bm').onclick=()=>readCodes('0A',0x4A,'Permanents');$('bi').onclick=readInfo;$('bx').onclick=clearDtc;
+const hx=a=>a.map(x=>x.toString(16).toUpperCase().padStart(2,'0')).join(' ');
+let scanning=false;
+async function reinit(){for(const c of['ATZ','ATE0','ATL0','ATS0','ATH0','ATSP0'])await send(c,6000);try{await send('0100',15000)}catch(e){}}
+const scan=()=>paused(async()=>{
+  scanning=true;$('bs').textContent='Arrêter le scan';const out=$('mods');out.innerHTML='';
+  try{
+    for(const c of['ATSP'+$('pr').value,'ATH1','ATCM000','ATCF000','ATST19'])await send(c,4000);
+    for(let i=0x600;i<=0x7FF&&scanning;i++){
+      const id=i.toString(16).toUpperCase();$('sp').textContent='Test de '+id+' (jusqu’à 7FF)';
+      await send('ATSH'+id,3000);
+      const r=await send('3E00',2000);
+      for(const l of r.split(/[\r\n]+/)){const m=l.replace(/\s/g,'').match(/^([0-9A-F]{3})0[23](7E00|7F3E)/);
+        if(m&&m[1]!==id){const d=document.createElement('div');d.innerHTML='<b>'+id+'</b> → '+m[1]+' ';const b=document.createElement('button');b.textContent='Choisir';b.onclick=()=>{$('mt').value=id;$('mr').value=m[1]};d.appendChild(b);out.appendChild(d);log('Module '+id+' → '+m[1]);break}}
+    }
+  }catch(e){log(e.message)}
+  scanning=false;$('bs').textContent='Scanner';$('sp').textContent='';
+  if(!out.children.length)out.innerHTML='<p class=m>Aucun module n’a répondu.</p>';
+  await reinit();
+});
+const modRead=(req,kind)=>paused(async()=>{
+  const t=$('mt').value.trim().toUpperCase(),r=$('mr').value.trim().toUpperCase(),o=$('mout'),q=req.replace(/\s/g,'');
+  if(!/^[0-9A-F]{3}$/.test(t)||!/^[0-9A-F]{3}$/.test(r)){o.textContent='Renseignez l’émission et la réponse (3 caractères, ex. 6A8).';return}
+  if(!/^([0-9A-F]{2})+$/i.test(q)){o.textContent='Requête invalide.';return}
+  try{
+    for(const c of['ATSP'+$('pr').value,'ATH0','ATSH'+t,'ATCRA'+r,'ATFCSH'+t,'ATFCSD300000','ATFCSM1'])await send(c,4000);
+    const raw=await send(q,8000),b=hexBytes(raw);
+    if(/NO DATA|ERROR|UNABLE|STOPPED/.test(raw)||!b.length){o.innerHTML='<div>Le module ne répond pas : '+raw.trim().replace(/[\r\n]+/g,' ')+'</div>'}
+    else{
+      let h='<div>Réponse brute : '+hx(b)+'</div>';
+      const sv=parseInt(q.slice(0,2),16),neg=b.findIndex((x,k)=>x===0x7F&&b[k+1]===sv),i=kind?b.indexOf(kind==='u'?0x59:0x58):-1;
+      if(i>=0){const n=kind==='u'?4:3,c=[];for(let k=i+(kind==='u'?3:2);k+n<=b.length;k+=n)c.push(decode([b[k],b[k+1]])+(n===4?'-'+hx([b[k+2]]):'')+' (statut '+hx([b[k+n-1]])+') '+desc(decode([b[k],b[k+1]])));
+        h+='<p class=m><b>'+c.length+' code(s)</b></p>'+c.map(x=>'<div>'+x+'</div>').join('')}
+      else if(neg>=0)h+='<div><b class=bad>Refus du module</b> : service '+hx([sv])+', code '+hx([b[neg+2]||0])+'</div>';
+      o.innerHTML=h;
+    }
+  }catch(e){$('mout').textContent='Pas de réponse : '+e.message}
+  await reinit();
+});
+$('bs').onclick=()=>scanning?scanning=false:scan();$('bu').onclick=()=>modRead('1902FF','u');$('bk').onclick=()=>modRead('1800FF00','k');$('bq').onclick=()=>modRead($('mq').value,null);
+Object.assign(CD,{B1624:'BPGA : défaut interne ou relais principal en circuit ouvert / court-circuit',B162C:'BPGA : défaut de commande du relais de puissance',U1113:'Pas de communication CAN avec le BPGA',U1218:'Pas de communication CAN avec le BPGA'});
+const bak={};
+function cfg(){const t=$('mt').value.trim().toUpperCase(),r=$('mr').value.trim().toUpperCase(),d=$('cd').value.trim().toUpperCase().replace(/\s/g,''),k=$('cp').value==='k';
+  if(!/^[0-9A-F]{3}$/.test(t)||!/^[0-9A-F]{3}$/.test(r))return'Renseignez le module dans l’onglet Modules (émission et réponse).';
+  if(!new RegExp('^[0-9A-F]{'+(k?2:4)+'}$').test(d))return'Identifiant invalide : '+(k?2:4)+' caractères hexadécimaux.';
+  return{t,r,d,k}}
+async function link(c){for(const x of['ATSP'+$('pr').value,'ATH0','ATSH'+c.t,'ATCRA'+c.r,'ATFCSH'+c.t,'ATFCSD300000','ATFCSM1'])await send(x,4000)}
+async function rd(c){const b=hexBytes(await send((c.k?'21':'22')+c.d,8000)),i=b.indexOf(c.k?0x61:0x62);
+  if(i<0)throw new Error('Lecture refusée ou sans réponse : '+(b.length?hx(b):'aucune réponse'));
+  return b.slice(i+1+c.d.length/2)}
+async function put(c,v){if(!c.k)try{await send('1003',5000)}catch(e){}
+  const b=hexBytes(await send((c.k?'3B':'2E')+c.d+v,8000));
+  if(b.indexOf(c.k?0x7B:0x6E)<0){const n=b.indexOf(0x7F);throw new Error(n>=0?'Écriture refusée (code '+hx([b[n+2]||0])+')'+(b[n+2]===0x33?' : accès sécurisé requis, non pris en charge.':''):'Pas de réponse du module')}}
+const doWrite=(c,v)=>paused(async()=>{const o=$('cout');
+  try{await link(c);const u=parseFloat((await send('ATRV',3000)).replace(/[^0-9.]/g,''));
+    if(!(u>=12.4))throw new Error('Tension insuffisante ('+(u||'inconnue')+' V) : branchez un chargeur, 12,4 V minimum.');
+    await put(c,v);const n=hx(await rd(c));
+    o.innerHTML='<div>Relecture : <b>'+n+'</b> '+(n===hx(v.match(/../g).map(x=>parseInt(x,16)))?'(conforme)':'<b class=bad>(différente de la valeur envoyée)</b>')+'</div>'}
+  catch(e){o.textContent=e.message}
+  await reinit()});
+$('cr').onclick=()=>{const c=cfg();if(typeof c==='string'){$('cout').textContent=c;return}
+  paused(async()=>{try{await link(c);const d=hx(await rd(c));bak[c.t+c.d]=d.replace(/ /g,'');
+    $('cout').innerHTML='<div>Valeur lue : <b>'+d+'</b></div><div>Sauvegardée pour cette session. Notez-la aussi.</div>'}catch(e){$('cout').textContent=e.message}await reinit()})};
+$('cw').onclick=()=>{const c=cfg(),o=$('cout');if(typeof c==='string'){o.textContent=c;return}
+  const v=$('cv').value.replace(/\s/g,'').toUpperCase();
+  if(!/^([0-9A-F]{2})+$/.test(v)){o.textContent='Valeur invalide (octets hexadécimaux).';return}
+  if(!bak[c.t+c.d]){o.textContent='Lisez et sauvegardez d’abord la valeur d’origine.';return}
+  if($('cc').value.trim().toUpperCase()!=='CODER'){o.textContent='Tapez CODER pour confirmer.';return}
+  doWrite(c,v)};
+$('cb').onclick=()=>{const c=cfg(),o=$('cout');if(typeof c==='string'){o.textContent=c;return}
+  if(!bak[c.t+c.d]){o.textContent='Aucune sauvegarde pour cet identifiant.';return}
+  doWrite(c,bak[c.t+c.d])};
+$('pb').onclick=()=>{$('mt').value='731';$('mr').value='711'};$('ps').onclick=()=>{$('mt').value='752';$('mr').value='652'};
+const allObd=()=>paused(async()=>{const o=$('dtc');o.innerHTML='<p class=m>Interrogation des calculateurs…</p>';let h='',n=0;
+  for(let i=0;i<8;i++){
+    try{await send('ATSH7E'+i,3000);await send('ATCRA7E'+(i+8),3000);
+      const r=await send('03',6000);if(/NO DATA|ERROR|UNABLE|\?/.test(r))continue;
+      const c=codesFrom(r,0x43);n++;
+      h+='<p class=m><b>Calculateur 7E'+i+'</b> : '+c.length+' code(s)</p>'+c.map(x=>'<div><b>'+x+'</b> '+desc(x)+'</div>').join('')}catch(e){}}
+  o.innerHTML=h||'<p class=m>Aucun calculateur n’a répondu (véhicule non CAN ou adaptateur limité).</p>';log(n+' calculateur(s) OBD');
+  await reinit()});
+$('ba').onclick=allObd;
+const dtcUrl=c=>'https://www.google.com/search?q='+encodeURIComponent(c+' '+($('veh').value||'')+' code défaut réparation remplacement pièce');
+function linkify(el){const h=el.innerHTML,n=h.replace(/(<a [^>]*>.*?<\/a>)|\b([PCBU][0-3][0-9A-F]{3})\b/g,(m,a,c)=>a||'<a class=dtc target=_blank rel="noopener noreferrer" href="'+dtcUrl(c)+'">'+c+'</a>');if(n!==h)el.innerHTML=n}
+['dtc','mout'].forEach(id=>new MutationObserver(()=>linkify($(id))).observe($(id),{childList:true,subtree:true}));
+$('veh').oninput=()=>document.querySelectorAll('a.dtc').forEach(a=>a.href=dtcUrl(a.textContent));
+Object.assign(PID,{'62':[1,b=>b[0]-125,'tqp',0],'63':[2,b=>b[0]*256+b[1],'tref',0]});
+const S=[];let run=false,held=false;
+function rec(){if(run&&V.rpm!=null&&V.spd!=null)S.push([Date.now()/1000,V.spd/3.6,V.rpm]);
+  if(held)return;const q=V.tqp!=null&&V.tref!=null?V.tqp/100*V.tref:null;
+  $('tq').textContent=q==null?'–':Math.round(q);$('pw').textContent=q==null?'–':Math.round(q*V.rpm/9549*1.3596)}
+function showPow(){
+  const m=+$('pm').value,scx=+$('ps').value,crr=+$('pc').value,loss=+$('pl').value/100,pts=[],o=$('pout');
+  for(let i=0;i<S.length;i++){
+    const w=S.filter(s=>Math.abs(s[0]-S[i][0])<=0.6);if(w.length<4)continue;
+    const tm=w.reduce((a,s)=>a+s[0],0)/w.length,vm=w.reduce((a,s)=>a+s[1],0)/w.length;
+    let nu=0,de=0;for(const s of w){nu+=(s[0]-tm)*(s[1]-vm);de+=(s[0]-tm)**2}
+    const a=de?nu/de:0,v=S[i][1],r=S[i][2];if(a<0.4||v<3||r<1000)continue;
+    const P=(m*1.04*a+0.5*1.2*scx*v*v+crr*m*9.81)*v/(1-loss)/1000;pts.push([r,P,P*9549/r])}
+  const bins={};pts.forEach(p=>{const k=Math.round(p[0]/250)*250;(bins[k]=bins[k]||[]).push(p)});
+  const rows=Object.keys(bins).map(Number).sort((a,b)=>a-b).filter(k=>bins[k].length>=3).map(k=>{const a=bins[k],f=j=>a.reduce((s,x)=>s+x[j],0)/a.length;return[k,f(1)*1.3596,f(2)]});
+  if(rows.length<3){o.innerHTML='<div>Essai insuffisant ('+S.length+' mesures). Accélérez à fond plus longtemps, sur un rapport plus long.</div>';return}
+  const pk=Math.max(...rows.map(r=>r[1])),tk=Math.max(...rows.map(r=>r[2])),pr=rows.find(r=>r[1]===pk)[0],tr=rows.find(r=>r[2]===tk)[0];
+  const ym=Math.max(pk,tk)*1.1,x0=rows[0][0],x1=rows[rows.length-1][0],W=320,H=170,X=r=>20+(r-x0)/(x1-x0||1)*(W-30),Y=y=>H-15-y/ym*(H-25);
+  const pl=j=>rows.map(r=>X(r[0]).toFixed(0)+','+Y(r[j]).toFixed(0)).join(' ');
+  held=true;$('pw').textContent=Math.round(pk);$('tq').textContent=Math.round(tk);o.innerHTML=dyno(rows,pk,tk);return;
+   +'<svg viewBox="0 0 320 170"><polyline points="'+pl(1)+'" style="fill:none;stroke:var(--ac);stroke-width:3"/><polyline points="'+pl(2)+'" style="fill:none;stroke:var(--tx);stroke-width:3;stroke-dasharray:6 3"/>'
+   +'<text x="20" y="168" style="fill:var(--mu);font-size:10px">'+x0+'</text><text x="260" y="168" style="fill:var(--mu);font-size:10px">'+x1+' tr/min</text></svg>'
+   +'<p class=m>Trait plein : puissance (ch). Pointillés : couple (Nm). Estimation au moteur, à ±10 à 15 % selon vos réglages : utile surtout pour comparer avant et après une modification.</p>'}
+$('pg').onclick=()=>{if(run){run=false;$('pg').textContent='Démarrer l’essai';showPow();return}
+  if(!live){$('pout').textContent='Connectez l’adaptateur d’abord.';return}
+  S.length=0;held=false;run=true;$('pg').textContent='Arrêter et calculer';$('pout').textContent='Enregistrement en cours…'};
+function dyno(rows,pk,tk){
+  const W=340,H=220,L=36,R=36,T=14,B=26,nice=v=>{const s=v<150?20:v<400?50:100;return Math.ceil(v*1.08/s)*s};
+  const pm=nice(pk),tm=nice(tk),x0=Math.floor(rows[0][0]/1000)*1000,x1=Math.ceil(rows[rows.length-1][0]/1000)*1000;
+  const X=r=>L+(r-x0)/(x1-x0||1)*(W-L-R),YP=p=>H-B-p/pm*(H-B-T),YT=t=>H-B-t/tm*(H-B-T);
+  let g='';
+  for(let i=0;i<=5;i++){const y=H-B-i*(H-B-T)/5;
+    g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y+'" y2="'+y+'" style="stroke:var(--ln)"/><text x="'+(L-4)+'" y="'+(y+3)+'" text-anchor="end" style="fill:var(--ac);font-size:10px">'+Math.round(pm*i/5)+'</text><text x="'+(W-R+4)+'" y="'+(y+3)+'" style="fill:var(--tx);font-size:10px">'+Math.round(tm*i/5)+'</text>'}
+  for(let r=x0;r<=x1;r+=1000)g+='<text x="'+X(r)+'" y="'+(H-8)+'" text-anchor="middle" style="fill:var(--mu);font-size:10px">'+r+'</text>';
+  const line=(f,y,s)=>'<polyline points="'+rows.map(q=>X(q[0]).toFixed(1)+','+y(q[f]).toFixed(1)).join(' ')+'" style="fill:none;stroke-linejoin:round;stroke-width:3;'+s+'"/>';
+  const pr=rows.find(q=>q[1]===pk),tr=rows.find(q=>q[2]===tk);
+  return '<svg viewBox="0 0 '+W+' '+H+'">'+g+line(1,YP,'stroke:var(--ac)')+line(2,YT,'stroke:var(--tx)')
+    +'<circle cx="'+X(pr[0])+'" cy="'+YP(pk)+'" r="4" style="fill:var(--ac)"/><circle cx="'+X(tr[0])+'" cy="'+YT(tk)+'" r="4" style="fill:var(--tx)"/></svg>'
+    +'<p class=m>Courbe colorée : puissance en ch (axe gauche). Courbe neutre : couple en Nm (axe droit). Abscisse : régime en tr/min. Estimation à ±10 à 15 %.</p>'}
+const STEPS=['Recherche de l’adaptateur','Connexion Bluetooth','Initialisation','Détection du véhicule'];
+function step(i){$('ml').innerHTML=STEPS.map((s,k)=>'<li class="'+(k<i?'ok':k===i?'on':'')+'">'+(k<i?'✓ ':k===i?'… ':'○ ')+s+'</li>').join('')}
+function openPop(){$('mdl').hidden=false;$('mh').textContent='Connexion à l’adaptateur';step(-1);$('mm').textContent='Allumez le contact, branchez l’adaptateur OBD2 et activez le Bluetooth du téléphone. (Bluetooth web : '+(navigator.bluetooth?'disponible':'indisponible')+', page '+(window.top!==window.self?'dans un cadre':'seule')+')';$('mgo').textContent='Rechercher';$('mgo').disabled=false}
+function done(ok,msg){const b=$('mgo');b.disabled=false;
+  if(ok){step(4);$('mm').textContent='Connecté.';setTimeout(()=>{$('mdl').hidden=true},900)}
+  else{$('mm').textContent=(/cancel|annul/i.test(msg||'')?'Aucun appareil choisi.':msg)+' Vérifiez le contact, le Bluetooth et que l’adaptateur est de type BLE.';b.textContent='Réessayer'}}
+$('mgo').onclick=async()=>{$('mgo').disabled=true;$('mm').textContent='Choisissez votre adaptateur dans la liste du téléphone.';await connect()};
+$('mx').onclick=()=>{$('mdl').hidden=true};
+tab('live');
+</script>
+</body>
+</html>
