@@ -398,18 +398,21 @@ const readAll=()=>pausedS('Lecture de tous les défauts',async()=>{
   curProto=proto;const can11=proto===''||proto==='6'||proto==='8';
   ph('Moteur et calculateurs OBD',can11?'Interrogation des adresses 7E0 à 7E7…':'Lecture du réseau '+(PROTO[proto]||proto)+'…');
   scanning=true;
-  if(can11){
+  const sl=async(c,ms)=>{let r;try{r=await send(c,ms)}catch(e){log(c+' → '+e.message);throw e}log(c+' → '+r.trim().replace(/[\r\n]+/g,' / ').slice(0,70));return r};
+  try{
+    for(const c of['ATAR','ATH0','ATSH7DF'])await sl(c,4000);
+    const r=await sl('03',12000);
+    if(!/NO DATA|ERROR|UNABLE|\?|STOPPED/.test(r)){const c=codesAll(r);mods.push({id:'OBD',name:'Moteur et calculateurs OBD',ok:1,codes:c.map(x=>({c:x,x:''}))})}
+  }catch(e){}
+  if(!mods.length&&can11){
     for(let i=0;i<8&&scanning;i++){
-      try{await send('ATH0',3000);await send('ATSH7E'+i,3000);await send('ATCRA7E'+(i+8),3000);
-        const r=await send('03',6000);if(/NO DATA|ERROR|UNABLE|\?/.test(r))continue;
+      try{await send('ATAR',3000);await send('ATH0',3000);await send('ATSH7E'+i,3000);await send('ATCRA7E'+(i+8),3000);
+        const r=await send('03',6000);if(i<2)log('7E'+i+' → '+r.trim().replace(/[\r\n]+/g,' / ').slice(0,60));if(/NO DATA|ERROR|UNABLE|\?/.test(r))continue;
         const c=codesFrom(r,0x43);mods.push({id:'7E'+i,name:MODN['7E'+i]||'Calculateur OBD',ok:1,codes:c.map(x=>({c:x,x:''}))})}catch(e){}}
-  }else{
-    try{await send('ATH0',3000);const r=await send('03',12000);
-      if(!/NO DATA|ERROR|UNABLE|\?/.test(r)){const c=codesAll(r);mods.push({id:'OBD',name:'Moteur et calculateurs OBD',ok:1,codes:c.map(x=>({c:x,x:''}))})}}catch(e){log(e.message)}
   }
   /* 2. recherche des autres modules */
   if(can11)try{
-    for(const c of['ATSP'+protoSel(),'ATH1','ATCM000','ATCF000','ATST19'])await send(c,4000);
+    for(const c of['ATAR','ATSP'+protoSel(),'ATH1','ATCM000','ATCF000','ATST19']){const rr=await send(c,4000);if(/\?/.test(rr))log(c+' non accepté par l’adaptateur')}
     const ids=KNOWN.slice();for(let i=0x700;i<=0x7FF;i++)if(!KNOWN.includes(i)&&!(i>=0x7E0&&i<=0x7EF)&&i!==0x7DF)ids.push(i);
     if($('ext').checked)for(let i=0x600;i<=0x6FF;i++)ids.push(i);
     for(let k=0;k<ids.length&&scanning;k++){
@@ -417,6 +420,7 @@ const readAll=()=>pausedS('Lecture de tous les défauts',async()=>{
       ph('Recherche des modules','Test de '+id+' ('+(k+1)+' sur '+ids.length+') · '+found.length+' trouvé(s)');
       await send('ATSH'+id,3000);
       const r=await send('3E00',2000);
+      if(k<3||/[0-9A-F]{3}\s*[0-9A-F]{2}/.test(r)&&!/NO DATA/.test(r))log('3E00 vers '+id+' → '+r.trim().replace(/[\r\n]+/g,' / ').slice(0,60));
       for(const l of r.split(/[\r\n]+/)){const m=l.replace(/\s/g,'').match(/^([0-9A-F]{3})(?:0[1-7])?(7E00|7F3E)/);
         if(m&&m[1]!==id){found.push({t:id,r:m[1]});log('Module '+id+' → '+m[1]);break}}}
   }catch(e){log(e.message)}
