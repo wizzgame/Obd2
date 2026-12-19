@@ -38,7 +38,7 @@ h2{font-size:17px;margin:0 0 10px}
 #dtc div:first-child{border-top:0}
 .m{color:var(--mu);font-size:14px;margin:8px 0 0}
 #log{font-size:13px;color:var(--mu);max-height:90px;overflow:auto;white-space:pre-wrap}
-.tabs{display:flex;gap:6px;margin-bottom:12px}.tabs button{flex:1;padding:11px 4px}.tabs .on{background:var(--ac);color:#111;border-color:var(--ac)}[hidden]{display:none!important}#bzl div{padding:8px 0;border-top:1px solid var(--ln)}#bzl b{font-size:18px}#bz{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:30}.spin{width:34px;height:34px;border:4px solid var(--ln);border-top-color:var(--ac);border-radius:50%;animation:rot 1s linear infinite;margin:14px 0}@keyframes rot{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.spin{animation:none;border-top-color:var(--ln);border-right-color:var(--ac)}}.okm{font-size:34px;color:var(--ac);line-height:1;margin:14px 0}input{font:inherit;padding:10px;border:1px solid var(--ln);border-radius:8px;background:var(--bg);color:var(--tx);min-width:0;flex:1}#mods div,#mout div{padding:6px 0;border-top:1px solid var(--ln)}.bad{color:var(--wn)}select{font:inherit;padding:10px;border:1px solid var(--ln);border-radius:8px;background:var(--bg);color:var(--tx)}.tabs button{font-size:13px;padding:11px 2px}a.dtc{color:var(--ac);font-weight:700;text-decoration:underline}#mdl{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}.box{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:18px;width:100%;max-width:400px}#ml{list-style:none;padding:0;margin:10px 0}#ml li{padding:5px 0;color:var(--mu)}#ml li.ok{color:var(--tx)}#ml li.on{color:var(--ac);font-weight:700}.tabs{flex-wrap:wrap}.tabs button{flex:1 0 30%}label{display:block;flex:1;color:var(--mu);font-size:14px}label input{width:100%;margin-top:2px}svg{max-width:100%}#info div{padding:6px 0;border-top:1px solid var(--ln)}
+.tabs{display:flex;gap:6px;margin-bottom:12px}.tabs button{flex:1;padding:11px 4px}.tabs .on{background:var(--ac);color:#111;border-color:var(--ac)}[hidden]{display:none!important}#bzl div{padding:8px 0;border-top:1px solid var(--ln)}#bzl b{font-size:18px}.pstat{font-size:30px;font-weight:700;text-align:center;padding:20px 10px;border-radius:12px;background:var(--bg);margin:10px 0;border:1px solid var(--ln);color:var(--mu)}.pstat.go{background:var(--ac);color:#111;border-color:var(--ac)}.pstat.stop{background:var(--wn);color:#fff;border-color:var(--wn)}#bz{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:30}.spin{width:34px;height:34px;border:4px solid var(--ln);border-top-color:var(--ac);border-radius:50%;animation:rot 1s linear infinite;margin:14px 0}@keyframes rot{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.spin{animation:none;border-top-color:var(--ln);border-right-color:var(--ac)}}.okm{font-size:34px;color:var(--ac);line-height:1;margin:14px 0}input{font:inherit;padding:10px;border:1px solid var(--ln);border-radius:8px;background:var(--bg);color:var(--tx);min-width:0;flex:1}#mods div,#mout div{padding:6px 0;border-top:1px solid var(--ln)}.bad{color:var(--wn)}select{font:inherit;padding:10px;border:1px solid var(--ln);border-radius:8px;background:var(--bg);color:var(--tx)}.tabs button{font-size:13px;padding:11px 2px}a.dtc{color:var(--ac);font-weight:700;text-decoration:underline}#mdl{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}.box{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:18px;width:100%;max-width:400px}#ml{list-style:none;padding:0;margin:10px 0}#ml li{padding:5px 0;color:var(--mu)}#ml li.ok{color:var(--tx)}#ml li.on{color:var(--ac);font-weight:700}.tabs{flex-wrap:wrap}.tabs button{flex:1 0 30%}label{display:block;flex:1;color:var(--mu);font-size:14px}label input{width:100%;margin-top:2px}svg{max-width:100%}#info div{padding:6px 0;border-top:1px solid var(--ln)}
 </style>
 </head>
 <body>
@@ -84,20 +84,22 @@ h2{font-size:17px;margin:0 0 10px}
 <section data-p="info"><h2>Véhicule</h2><div class="row"><button id="bi">Lire le bilan complet</button></div><div id="info"><p class="m">Voyant, moniteurs de contrôle, VIN et données figées au moment d’un défaut.</p></div></section>
 <section data-p="mod" hidden><h2>Modules</h2><p class="m">Scan des calculateurs sur le bus CAN, en lecture seule. Compter environ 1 minute.</p><div class="row"><button id="bs">Scanner</button></div><p class="m" id="sp"></p><div id="mods"></div><h2 style="margin-top:14px">Lire un module</h2><div class="row"><button id="pb">BPGA (731 → 711)</button><button id="ps">BSI (752 → 652)</button></div><p class="m">Identifiants publiés pour des familles PSA : à confirmer par le scan sur votre voiture.</p><div class="row"><input id="mt" placeholder="Émission (ex. 6A8)" maxlength="3"><input id="mr" placeholder="Réponse (ex. 688)" maxlength="3"></div><div class="row" style="margin-top:8px"><button id="bu">Défauts UDS</button><button id="bk">Défauts KWP</button></div><div class="row" style="margin-top:8px"><input id="mq" placeholder="Requête brute (ex. 1902FF)"><button id="bq">Envoyer</button></div><div id="mout"></div></section>
 <section data-p="cod" hidden><h2>Codage</h2><p class="m">Utilise le module choisi dans l’onglet Modules. L’écriture est refusée tant que la valeur d’origine n’a pas été lue et sauvegardée, ou si la tension est sous 12,4 V.</p><div class="row"><select id="cp"><option value="u">UDS (22 / 2E)</option><option value="k">KWP (21 / 3B)</option></select><input id="cd" placeholder="Identifiant (ex. F190)" maxlength="4"></div><div class="row" style="margin-top:8px"><button id="cr">Lire et sauvegarder</button></div><div class="row" style="margin-top:8px"><input id="cv" placeholder="Nouvelle valeur (octets hex)"></div><div class="row" style="margin-top:8px"><input id="cc" placeholder="Tapez CODER pour confirmer"><button id="cw">Écrire</button></div><div class="row" style="margin-top:8px"><button id="cb">Restaurer l’original</button></div><div id="cout"></div></section>
-<section data-p="pow" hidden><h2>Puissance et couple</h2><div class="grid"><div class="t"><b id="pw">–</b><span>Chevaux</span></div><div class="t"><b id="tq">–</b><span>Couple (Nm)</span></div></div><details><summary>Réglages de l’essai</summary><div class="row"><label>Masse (kg)<input id="pm" type="number" value="1500"></label><label>SCx (m²)<input id="ps" type="number" step="0.05" value="0.7"></label></div><div class="row" style="margin-top:8px"><label>Roulement<input id="pc" type="number" step="0.001" value="0.012"></label><label>Pertes transmission %<input id="pl" type="number" value="15"></label></div></details><div class="row" style="margin-top:10px"><button class="p" id="pg">Démarrer l’essai</button></div><div id="pout"></div></section>
+<section data-p="pow" hidden><h2>Puissance et couple</h2><div class="grid"><div class="t"><b id="pw">–</b><span>Chevaux</span></div><div class="t"><b id="tq">–</b><span>Couple (Nm)</span></div></div><div id="pstat" class="pstat">Prêt</div><p class="m" id="pguide"></p><details style="margin-top:8px"><summary>Réglages de l’essai</summary><p class="m">START et STOP sont choisis automatiquement. Remplissez ces champs seulement pour les imposer.</p><div class="row"><label>START (tr/min)<input id="p0" type="number" step="100" placeholder="Auto"></label><label>STOP (tr/min)<input id="p1" type="number" step="100" placeholder="Auto"></label></div><div class="row" style="margin-top:8px"><label>Masse (kg)<input id="pm" type="number" value="1500"></label><label>SCx (m²)<input id="ps" type="number" step="0.05" value="0.7"></label></div><div class="row" style="margin-top:8px"><label>Roulement<input id="pc" type="number" step="0.001" value="0.012"></label><label>Pertes transmission %<input id="pl" type="number" value="15"></label></div></details><div class="row" style="margin-top:10px"><button class="p" id="pg">Démarrer l’essai</button></div><div id="pout"></div></section>
 <div id="bz" hidden role="status" aria-live="polite"><div class="box"><h2 id="bzt">Lecture en cours</h2><div class="spin" id="bzs"></div><div class="okm" id="bzo" hidden>✓</div><div id="bzl" style="max-height:45vh;overflow:auto;text-align:left"></div><p class="m" id="bzm">Ne coupez pas le contact et ne débranchez pas l’adaptateur.</p><div class="row" style="margin-top:12px"><button id="bzx" hidden>Arrêter</button><button id="bzc" hidden>Fermer</button></div></div></div>
 <div id="mdl" hidden><div class="box"><h2 id="mh">Connexion</h2><ul id="ml"></ul><p class="m" id="mm"></p><div class="row" style="margin-top:12px"><button class="p" id="mgo">Rechercher</button><button id="mx">Fermer</button></div></div></div>
 <script>
 const $=id=>document.getElementById(id);
 const SVC=['0000fff0-0000-1000-8000-00805f9b34fb','0000ffe0-0000-1000-8000-00805f9b34fb','e7810a71-73ae-499d-8c15-faa9aef0c3f2','000018f0-0000-1000-8000-00805f9b34fb','0000ae00-0000-1000-8000-00805f9b34fb','0000abf0-0000-1000-8000-00805f9b34fb','49535343-fe7d-4ae5-8fa9-9fafd205e455','6e400001-b5a3-f393-e0a9-e50e24dcca9e','00035b03-58e6-07dd-021a-08123a000300','0000fff0-0000-1000-8000-00805f9b34fb'];
-const PID={'0C':[2,b=>(b[0]*256+b[1])/4,'rpm',0],'0D':[1,b=>b[0],'spd',0],'05':[1,b=>b[0]-40,'cool',0],'04':[1,b=>b[0]*100/255,'load',0],'11':[1,b=>b[0]*100/255,'thr',0],'0F':[1,b=>b[0]-40,'iat',0],'42':[2,b=>(b[0]*256+b[1])/1000,'volt',1],'10':[2,b=>(b[0]*256+b[1])/100,'maf',2],'06':[1,b=>(b[0]-128)*100/128,'stft',0],'07':[1,b=>(b[0]-128)*100/128,'ltft',0]};
+const PID={'0C':[2,b=>(b[0]*256+b[1])/4,'rpm',0],'0D':[1,b=>b[0],'spd',0],'05':[1,b=>b[0]-40,'cool',0],'04':[1,b=>b[0]*100/255,'load',0],'11':[1,b=>b[0]*100/255,'thr',0],'0F':[1,b=>b[0]-40,'iat',0],'42':[2,b=>(b[0]*256+b[1])/1000,'volt',1],'10':[2,b=>(b[0]*256+b[1])/100,'maf',2],'51':[1,b=>b[0],'fuel',0],'06':[1,b=>(b[0]-128)*100/128,'stft',0],'07':[1,b=>(b[0]-128)*100/128,'ltft',0]};
 const V={};let dev,tx,rx,buf='',pend=null,live=false,single=false,demo=null,cycles=0,t0=0;
 
-function log(s){if(!$('bz').hidden)$('bzm').textContent=s;const l=$('log');l.textContent=(new Date().toLocaleTimeString()+' '+s+'\n')+l.textContent.slice(0,1500)}
+const logBuf=[];
+function log(s){logBuf.push(s);if(logBuf.length>200)logBuf.shift();if(!$('bz').hidden)$('bzm').textContent=s;const l=$('log');l.textContent=(new Date().toLocaleTimeString()+' '+s+'\n')+l.textContent.slice(0,1500)}
 function status(s){$('st').textContent=s}
 
 /* Affichage */
-function render(){
+let idleRpm=0;
+function render(){if(V.spd<2&&V.rpm>400)idleRpm=V.rpm;
   const f=(k,d=0)=>V[k]==null?'–':V[k].toFixed(d);
   $('rpm').textContent=V.rpm==null?'–':Math.round(V.rpm);
   $('spd').textContent=f('spd');
@@ -136,13 +138,16 @@ function parse(r){ // réponse mode 01, une ou plusieurs PID
     const d=b.slice(i+1,i+1+s[0]);if(d.length<s[0])break;V[s[2]]=s[1](d);i+=1+s[0];n++}
   return n;
 }
+let noGroup={},bad={};
 async function query(list){
-  if(!single){
-    const r=await send('01'+list.join('')+'1'); // le « 1 » final accélère l’adaptateur
+  list=list.filter(p=>!(bad[p]>=3));if(!list.length)return;
+  const key=list.join('');
+  if(!noGroup[key]){
+    const r=await send('01'+key+'1'); // le « 1 » final accélère l’adaptateur
     const n=parse(r);if(n>=list.length)return;
-    if(list.length>1){single=true;log('Requêtes groupées refusées, passage en mode simple')}
+    if(list.length>1){noGroup[key]=1;log('Requêtes groupées '+key+' refusées, lecture une par une')}
   }
-  for(const p of list){parse(await send('01'+p+'1'))}
+  for(const p of list){const n=parse(await send('01'+p+'1'));bad[p]=n?0:(bad[p]||0)+1}
 }
 async function connect(){
   if(!navigator.bluetooth){done(false,'Bluetooth web indisponible. Ouvrez la page dans Chrome sur Android ou Bluefy sur iPhone.');return}
@@ -164,7 +169,7 @@ async function connect(){
     await rx.startNotifications();rx.addEventListener('characteristicvaluechanged',onData);
     step(2);for(const c of ['ATZ','ATE0','ATL0','ATS0','ATH0','ATSP0']){await send(c,6000)}step(3);
     await send('0100',15000);step(4);
-    live=true;single=false;cycles=0;t0=Date.now();
+    live=true;noGroup={};bad={};cycles=0;t0=Date.now();
     status('Connecté : '+(dev.name||'adaptateur'));done(true);$('bc').textContent='Déconnecter';log('Prêt');
     poll();
   }catch(e){status('Échec de connexion');log(e.message);done(false,e.message)}
@@ -175,9 +180,10 @@ async function pollLoop(){
   let n=0;
   while(live){
     try{
+      if(pst!=='idle'){await query(['0C','0D']);rec();cycles++;continue}
       await query(['0C','0D']);rec();if(n%5===0)try{parse(await send('0162631'))}catch(e){}
       if(n%3===0)await query(['10','04','11']);
-      if(n%10===0)await query(['05','0F','42','06','07']);
+      if(n%10===0)await query(['05','0F','42','06','07','51']);
       n++;cycles++;render();
     }catch(e){log(e.message);await new Promise(r=>setTimeout(r,300))}
   }
@@ -444,6 +450,8 @@ const readAll=()=>pausedS('Lecture de tous les défauts',async()=>{
   const net=proto?'Réseau détecté : '+(PROTO[proto]||proto)+(can11?'':'. La recherche des autres modules n’est disponible que sur les réseaux CAN 11 bits : seuls les défauts OBD standard sont lus.'):'';
   if(net)html='<div class="m">'+net+'</div>'+html;
   const title=total?total+(total>1?' codes défaut trouvés':' code défaut trouvé')+' · '+mods.length+' module(s)':(mods.length?'Aucun défaut · '+mods.length+' module(s) lus':'Aucune réponse');
+  const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  html+='<details style="margin-top:10px"><summary>Détails techniques</summary><pre style="white-space:pre-wrap;font-size:12px;color:var(--mu);margin:6px 0">'+esc(logBuf.slice(-25).join('\n'))+'</pre></details>';
   $('dtc').innerHTML='<p class="m">'+title+(stopped?' (scan arrêté)':'')+'</p>'+html;
   bzOut={n:total,html,show:1,title};
   log(title);
@@ -455,34 +463,70 @@ function linkify(el){const h=el.innerHTML,n=h.replace(/(<a [^>]*>.*?<\/a>)|\b([P
 ['dtc','mout','bzl'].forEach(id=>new MutationObserver(()=>linkify($(id))).observe($(id),{childList:true,subtree:true}));
 $('veh').oninput=()=>document.querySelectorAll('a.dtc').forEach(a=>a.href=dtcUrl(a.textContent));
 Object.assign(PID,{'62':[1,b=>b[0]-125,'tqp',0],'63':[2,b=>b[0]*256+b[1],'tref',0]});
-const S=[];let run=false,held=false;
-function rec(){if(run&&V.rpm!=null&&V.spd!=null)S.push([Date.now()/1000,V.spd/3.6,V.rpm]);
-  if(held)return;const q=V.tqp!=null&&V.tref!=null?V.tqp/100*V.tref:null;
+const S=[];let pst='idle',held=false,armedLow=false,rmax=0,lastDraw=0,lastR=0,actx=null;
+const pstat=(t,c)=>{const e=$('pstat');e.textContent=t;e.className='pstat '+(c||'')};
+function beep(f,ms){try{const A=window.AudioContext||window.webkitAudioContext;if(!actx)actx=new A();const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;g.gain.value=.25;o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+ms/1000)}catch(e){}}
+function buzz(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
+const autoStart=()=>Math.max(V.fuel===4?1500:V.fuel===1?2000:1800,Math.ceil(((idleRpm||800)+700)/100)*100);
+const autoCap=()=>V.fuel===4?4800:V.fuel===1?7000:5500;
+const fuelTxt=()=>V.fuel===4?'diesel':V.fuel===1?'essence':'carburant non détecté';
+function guide(){const a=+$('p0').value||autoStart();$('pguide').textContent='Moteur chaud ('+fuelTxt()+'). Mettez la 3e (la 4e si le moteur monte trop vite) et roulez sous '+a+' tr/min. Appuyez sur Démarrer, puis accélérez à fond : l’appli annonce START vers '+a+' tr/min et STOP dès que la puissance maxi est dépassée, avec un bip. Idéal : 8 à 15 secondes entre les deux.'}
+$('p0').oninput=$('p1').oninput=guide;guide();document.querySelector('[data-t=pow]').addEventListener('click',guide);
+function rec(){
+  if(pst!=='idle'&&V.rpm!=null&&V.spd!=null)pwTick();
+  if(held||pst!=='idle')return;const q=V.tqp!=null&&V.tref!=null?V.tqp/100*V.tref:null;
   $('tq').textContent=q==null?'–':Math.round(q);$('pw').textContent=q==null?'–':Math.round(q*V.rpm/9549*1.3596)}
-function showPow(){
-  const m=+$('pm').value,scx=+$('ps').value,crr=+$('pc').value,loss=+$('pl').value/100,pts=[],o=$('pout');
+function pwTick(){
+  const r=V.rpm,t=Date.now()/1000,a=+$('p0').value||autoStart(),b=+$('p1').value||autoCap(),prev=lastR;lastR=r;
+  if(pst==='armed'){
+    if(r<a-50)armedLow=true;
+    if(!armedLow){pstat('Redescendez sous '+a+' tr/min','wait');$('pout').textContent='Régime actuel : '+Math.round(r)+' tr/min';return}
+    if(r>=a&&r>prev){pst='rec';S.length=0;rmax=r;lastDraw=0;held=false;pstat('START','go');beep(880,300);buzz(200);$('pg').textContent='Arrêter et calculer';$('pout').textContent=''}
+    else{pstat('En attente : '+Math.round(r)+' tr/min','wait');return}
+  }
+  S.push([t,V.spd/3.6,r]);rmax=Math.max(rmax,r);
+  if(t-lastDraw>0.7){lastDraw=t;if(liveDraw())stopTest('STOP : puissance maxi dépassée')}
+  if(pst!=='rec')return;
+  const old=S.find(x=>t-x[0]<=1.2);
+  if(S.length>20&&old&&r>a+800&&r-old[2]<40)stopTest('STOP : régime maxi atteint');
+  else if(r>=b)stopTest('STOP');
+  else if(rmax-r>400&&S.length>12)stopTest('Arrêt : pied levé');
+  else if(S.length>600)stopTest('Arrêt : trop long');
+}
+function stopTest(msg){const was=pst==='rec';pst='idle';$('pg').textContent='Démarrer l’essai';
+  if(was){pstat(msg||'Arrêté','stop');beep(440,600);buzz([200,100,200]);showPow()}}
+function computeRows(){
+  const m=+$('pm').value,scx=+$('ps').value,crr=+$('pc').value,loss=+$('pl').value/100,pts=[];
   for(let i=0;i<S.length;i++){
-    const w=S.filter(s=>Math.abs(s[0]-S[i][0])<=0.6);if(w.length<4)continue;
+    const w=S.filter(s=>Math.abs(s[0]-S[i][0])<=0.8);if(w.length<3)continue;
     const tm=w.reduce((a,s)=>a+s[0],0)/w.length,vm=w.reduce((a,s)=>a+s[1],0)/w.length;
     let nu=0,de=0;for(const s of w){nu+=(s[0]-tm)*(s[1]-vm);de+=(s[0]-tm)**2}
     const a=de?nu/de:0,v=S[i][1],r=S[i][2];if(a<0.4||v<3||r<1000)continue;
     const P=(m*1.04*a+0.5*1.2*scx*v*v+crr*m*9.81)*v/(1-loss)/1000;pts.push([r,P,P*9549/r])}
   const bins={};pts.forEach(p=>{const k=Math.round(p[0]/250)*250;(bins[k]=bins[k]||[]).push(p)});
-  const rows=Object.keys(bins).map(Number).sort((a,b)=>a-b).filter(k=>bins[k].length>=3).map(k=>{const a=bins[k],f=j=>a.reduce((s,x)=>s+x[j],0)/a.length;return[k,f(1)*1.3596,f(2)]});
+  return Object.keys(bins).map(Number).sort((a,b)=>a-b).filter(k=>bins[k].length>=3).map(k=>{const a=bins[k],f=j=>a.reduce((s,x)=>s+x[j],0)/a.length;return[k,f(1)*1.3596,f(2)]})}
+const axis=fin=>[Math.floor((+$('p0').value||autoStart())/1000)*1000,Math.ceil((fin?rmax:(+$('p1').value||autoCap()))/1000)*1000];
+function liveDraw(){const rows=computeRows(),o=$('pout');
+  if(rows.length<3){o.textContent='Tracé de la courbe… '+S.length+' mesures';return false}
+  const pk=Math.max(...rows.map(r=>r[1])),tk=Math.max(...rows.map(r=>r[2])),pr=rows.find(r=>r[1]===pk)[0],last=rows[rows.length-1],[xa,xb]=axis(false);
+  $('pw').textContent=Math.round(pk);$('tq').textContent=Math.round(tk);o.innerHTML=dyno(rows,pk,tk,xa,xb);
+  return rows.length>=6&&S[S.length-1][0]-S[0][0]>4&&last[0]>=pr+350&&last[1]<pk*0.93}
+function showPow(){
+  const o=$('pout'),rows=computeRows();
   if(rows.length<3){o.innerHTML='<div>Essai insuffisant ('+S.length+' mesures). Accélérez à fond plus longtemps, sur un rapport plus long.</div>';return}
-  const pk=Math.max(...rows.map(r=>r[1])),tk=Math.max(...rows.map(r=>r[2])),pr=rows.find(r=>r[1]===pk)[0],tr=rows.find(r=>r[2]===tk)[0];
-  const ym=Math.max(pk,tk)*1.1,x0=rows[0][0],x1=rows[rows.length-1][0],W=320,H=170,X=r=>20+(r-x0)/(x1-x0||1)*(W-30),Y=y=>H-15-y/ym*(H-25);
-  const pl=j=>rows.map(r=>X(r[0]).toFixed(0)+','+Y(r[j]).toFixed(0)).join(' ');
-  held=true;$('pw').textContent=Math.round(pk);$('tq').textContent=Math.round(tk);o.innerHTML=dyno(rows,pk,tk);return;
-   +'<svg viewBox="0 0 320 170"><polyline points="'+pl(1)+'" style="fill:none;stroke:var(--ac);stroke-width:3"/><polyline points="'+pl(2)+'" style="fill:none;stroke:var(--tx);stroke-width:3;stroke-dasharray:6 3"/>'
-   +'<text x="20" y="168" style="fill:var(--mu);font-size:10px">'+x0+'</text><text x="260" y="168" style="fill:var(--mu);font-size:10px">'+x1+' tr/min</text></svg>'
-   +'<p class=m>Trait plein : puissance (ch). Pointillés : couple (Nm). Estimation au moteur, à ±10 à 15 % selon vos réglages : utile surtout pour comparer avant et après une modification.</p>'}
-$('pg').onclick=()=>{if(run){run=false;$('pg').textContent='Démarrer l’essai';showPow();return}
+  const pk=Math.max(...rows.map(r=>r[1])),tk=Math.max(...rows.map(r=>r[2])),[xa,xb]=axis(true),dur=S[S.length-1][0]-S[0][0];
+  held=true;$('pw').textContent=Math.round(pk);$('tq').textContent=Math.round(tk);
+  const adv=dur<5?'Passage trop court ('+dur.toFixed(1)+' s) : prenez un rapport plus long (4e ou 5e).':dur>20?'Passage trop long ('+dur.toFixed(0)+' s) : prenez un rapport plus court.':'Durée du passage : '+dur.toFixed(1)+' s, c’est bon.';
+  o.innerHTML=dyno(rows,pk,tk,xa,xb)+'<p class=m>'+adv+'</p>'}
+$('pg').onclick=()=>{
+  if(pst==='rec'){stopTest('Arrêté');return}
+  if(pst==='armed'){pst='idle';$('pg').textContent='Démarrer l’essai';pstat('Prêt');return}
   if(!live){$('pout').textContent='Connectez l’adaptateur d’abord.';return}
-  S.length=0;held=false;run=true;$('pg').textContent='Arrêter et calculer';$('pout').textContent='Enregistrement en cours…'};
-function dyno(rows,pk,tk){
+  if(V.cool!=null&&V.cool<75){pstat('Moteur trop froid','wait');$('pout').textContent='Liquide à '+Math.round(V.cool)+' °C : roulez quelques kilomètres jusqu’à 80 °C avant l’essai.';return}
+  guide();beep(1,1);S.length=0;held=false;armedLow=false;lastR=0;pst='armed';$('pg').textContent='Annuler l’essai';pstat('En attente','wait');$('pout').textContent='';$('pw').textContent='–';$('tq').textContent='–'};
+function dyno(rows,pk,tk,xa,xb){
   const W=340,H=220,L=36,R=36,T=14,B=26,nice=v=>{const s=v<150?20:v<400?50:100;return Math.ceil(v*1.08/s)*s};
-  const pm=nice(pk),tm=nice(tk),x0=Math.floor(rows[0][0]/1000)*1000,x1=Math.ceil(rows[rows.length-1][0]/1000)*1000;
+  const pm=nice(pk),tm=nice(tk),x0=xa!=null?xa:Math.floor(rows[0][0]/1000)*1000,x1=xb!=null?xb:Math.ceil(rows[rows.length-1][0]/1000)*1000;
   const X=r=>L+(r-x0)/(x1-x0||1)*(W-L-R),YP=p=>H-B-p/pm*(H-B-T),YT=t=>H-B-t/tm*(H-B-T);
   let g='';
   for(let i=0;i<=5;i++){const y=H-B-i*(H-B-T)/5;
