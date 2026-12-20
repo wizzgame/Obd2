@@ -369,7 +369,7 @@ $('ba').onclick=allObd;
 let curProto='';
 const protoSel=()=>$('pr').value||(curProto==='6'||curProto==='8'?curProto:'6');
 const PROTO={'1':'SAE J1850 PWM','2':'SAE J1850 VPW','3':'ISO 9141-2','4':'ISO 14230 KWP (init lente)','5':'ISO 14230 KWP (init rapide)','6':'CAN 11 bits, 500 kb/s','7':'CAN 29 bits, 500 kb/s','8':'CAN 11 bits, 250 kb/s','9':'CAN 29 bits, 250 kb/s'};
-const codesAll=r=>{const out=[];for(const l of r.replace(/SEARCHING\.\.\.|BUS INIT[^\r\n]*/g,'').split(/[\r\n]+/)){if(!l.trim())continue;for(const c of codesFrom(l,0x43))if(!out.includes(c))out.push(c)}return out};
+const codesAll=(r,h=0x43)=>{const out=[];for(const l of r.replace(/SEARCHING\.\.\.|BUS INIT[^\r\n]*/g,'').split(/[\r\n]+/)){if(!l.trim())continue;for(const c of codesFrom(l,h))if(!out.includes(c))out.push(c)}return out};
 const MODN={'7E0':'Moteur','7E1':'Boîte de vitesses','731':'BPGA (boîtier batterie)','752':'BSI (boîtier de servitude)','74C':'Combiné / écran'};
 const KNOWN=[0x731,0x752,0x74C];
 function payload(raw){
@@ -408,7 +408,11 @@ const readAll=()=>pausedS('Lecture de tous les défauts',async()=>{
   try{
     for(const c of['ATAR','ATH0','ATSH7DF'])await sl(c,4000);
     const r=await sl('03',12000);
-    if(!/NO DATA|ERROR|UNABLE|\?|STOPPED/.test(r)){const c=codesAll(r);mods.push({id:'OBD',name:'Moteur et calculateurs OBD',ok:1,codes:c.map(x=>({c:x,x:''}))})}
+    if(!/NO DATA|ERROR|UNABLE|\?|STOPPED/.test(r)){const c=codesAll(r),all=c.map(x=>({c:x,tag:'confirmé'}));
+      for(const[m,h,tag]of[['07',0x47,'en attente'],['0A',0x4A,'permanent']]){
+        ph('Moteur et calculateurs OBD','Lecture des codes '+tag+'…');
+        try{const rr=await sl(m,12000);if(!/NO DATA|ERROR|UNABLE|\?|STOPPED/.test(rr))for(const x of codesAll(rr,h))if(!all.some(y=>y.c===x))all.push({c:x,tag})}catch(e){}}
+      mods.push({id:'OBD',name:'Moteur et calculateurs OBD',ok:1,codes:all.map(x=>({c:x.c,x:'',tag:x.tag}))})}
   }catch(e){}
   if(!mods.length&&can11){
     for(let i=0;i<8&&scanning;i++){
@@ -443,7 +447,7 @@ const readAll=()=>pausedS('Lecture de tous les défauts',async()=>{
   for(const m of mods){
     const n=m.codes?m.codes.length:0;total+=n;if(n)withCodes++;
     const head='<div style="border-top:2px solid var(--ln);padding-top:10px;margin-top:6px"><b>'+m.name+'</b> <span class="m">('+m.id+(m.rx?' → '+m.rx:'')+')</span></div>';
-    if(n)html+=head+m.codes.map(c=>'<div><b>'+c.c+'</b>'+(c.x?' <span class="m">type '+c.x+'</span>':'')+'<br>'+desc(c.c)+'</div>').join('');
+    if(n)html+=head+m.codes.map(c=>'<div><b>'+c.c+'</b>'+(c.tag?' <span class="m">· '+c.tag+'</span>':'')+(c.x?' <span class="m">type '+c.x+'</span>':'')+'<br>'+desc(c.c)+'</div>').join('');
     else if(m.ok)html+=head+'<div>✓ Aucun défaut</div>';
     else html+=head+'<div class="m">Répond, mais refuse de donner ses défauts'+(m.nrc?' (code '+m.nrc+')':'')+'.</div>'}
   if(!mods.length)html='<div class="m">Aucun calculateur n’a répondu. Vérifiez le contact, l’adaptateur et le réseau choisi dans les options avancées.</div>';
