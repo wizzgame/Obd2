@@ -43,7 +43,7 @@ h2{font-size:17px;margin:0 0 10px}
 </head>
 <body>
 <header>
-  <div><h1>Pulse OBD2</h1><div id="st">Non connecté</div><div class="m" style="font-size:11px">version 11</div></div>
+  <div><h1>Pulse OBD2</h1><div id="st">Non connecté</div><div class="m" style="font-size:11px">version 13</div></div>
   <div class="row"><button class="p" id="bc">Connecter</button><button id="bd">Démo</button></div>
 </header>
 
@@ -70,7 +70,7 @@ h2{font-size:17px;margin:0 0 10px}
 
 <section>
   <h2>Codes défaut</h2><input id="veh" placeholder="Véhicule (ex. Peugeot 3008 2018) pour des liens plus précis" style="width:100%;margin-bottom:8px">
-  <div class="row"><button class="p" id="bl">Lire tous les défauts</button><button id="bx">Effacer</button></div>
+  <div class="row"><button class="p" id="bl">Lire tous les défauts</button><button id="bx">Effacer</button></div><p class="m">« Effacer » supprime les codes du moteur et de tous les calculateurs lus (sauf l’airbag). Lisez d’abord les défauts. Un vrai défaut reviendra tant qu’il n’est pas réparé.</p>
   <p class="m">Interroge le moteur, puis tous les autres calculateurs de la voiture (ABS, airbags, BSI, BPGA…). Comptez 1 à 3 minutes.</p>
   <details style="margin-top:8px"><summary>Options avancées</summary><div class="row" style="margin-top:8px"><button id="br">Moteur : confirmés</button><button id="bp">En attente</button><button id="bm">Permanents</button><button id="ba">Calculateurs moteur</button></div><div class="row" style="margin-top:8px;align-items:center"><select id="pr"><option value="">Réseau : auto</option><option value="6">CAN 500 kb/s</option><option value="8">CAN 250 kb/s</option></select><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="ext" style="width:auto;flex:none">Scan étendu (600 à 6FF)</label></div></details>
   <div id="dtc"><p class="m">Aucune lecture pour l’instant.</p></div>
@@ -210,9 +210,28 @@ async function readDtc(){
 let armed=false;
 async function clearDtc(){
   if(!live)return;
-  if(!armed){armed=true;$('bx').textContent='Confirmer l’effacement';setTimeout(()=>{armed=false;$('bx').textContent='Effacer'},4000);return}
+  if(!armed){armed=true;$('bx').textContent='Confirmer : tout effacer';setTimeout(()=>{armed=false;$('bx').textContent='Effacer'},5000);return}
   armed=false;$('bx').textContent='Effacer';
-  return pausedT('Effacement des codes',async()=>{await send('04',8000);$('dtc').innerHTML='<p class="m">Codes effacés.</p>';log('Codes effacés')});
+  return pausedT('Effacement des codes',async()=>{
+    const res=[];
+    for(const x of['ATH0','ATSH7DF']){try{await send(x,4000)}catch(e){}}
+    let r04='';try{r04=await send('04',10000)}catch(e){}
+    res.push(['Moteur / dépollution (OBD)',/(^|\s)44(\s|$)/.test(r04.replace(/[\r\n]+/g,' ')),'']);
+    log('04 → '+r04.trim().replace(/[\r\n]+/g,' / ').slice(0,60));
+    for(const m of lastMods.filter(m=>m.t!=='744')){
+      $('bzm').textContent='Effacement : '+m.name;
+      try{await lnk(m.t,m.r);
+        let p=payload(await send('14FFFFFF',15000));
+        if(p[0]!==0x54&&p[0]!==0x7F)p=payload(await send('14FF00',15000));
+        log(m.t+' 14FFFFFF → '+hx(p.slice(0,4)));
+        res.push([m.name,p[0]===0x54,p[0]===0x7F?hx([p[2]]):'pas de réponse'])}
+      catch(e){res.push([m.name,false,'pas de réponse'])}}
+    const html=res.map(r=>'<div><b>'+r[0]+'</b><br>'+(r[1]?'<span style="color:var(--ac)">✓ codes effacés</span>':'<span class="m">✕ refusé'+(r[2]?' (code '+r[2]+')':'')+'</span>')+'</div>').join('')
+      +'<p class="m">'+(lastMods.length?'Relancez « Lire tous les défauts » pour vérifier. Un défaut réel (ex. bougie de préchauffage HS) reviendra tant qu’il n’est pas réparé.':'Lisez d’abord les défauts pour pouvoir effacer aussi ABS, boîte et autres calculateurs.')+'</p>';
+    bzOut={n:0,show:1,title:'Effacement terminé',html};
+    $('dtc').innerHTML='';
+    await reinit();
+  });
 }
 
 /* Démo */
@@ -233,7 +252,7 @@ const GEN={U:'Communication entre calculateurs : un module ne répond plus ou le
 const desc=c=>CD[c]||(c[1]==='0'||c[1]==='2'?'Famille : '+(c[0]==='P'?AREA.P[c[2]]||'groupe motopropulseur':AREA[c[0]]):GEN[c[0]]+' Sa signification exacte n’est pas dans l’appli : touchez le code pour chercher.');
 let busyTitle='',busyStop=false,bzTimer=null;
 function busy(t,stop){clearTimeout(bzTimer);$('bz').hidden=false;$('bzt').textContent=t;$('bzs').hidden=false;$('bzo').hidden=true;$('bzc').hidden=true;$('bzl').innerHTML='';$('bzx').hidden=!stop;$('bzm').textContent='Ne coupez pas le contact et ne débranchez pas l’adaptateur.'}
-let bzOut=null;
+let bzOut=null,lastMods=[];
 function busyEnd(ok){$('bzs').hidden=true;$('bzx').hidden=true;const r=bzOut;bzOut=null;
   if(ok&&r&&(r.n>0||r.show)){$('bzo').hidden=true;$('bzt').textContent=r.title||(r.n+(r.n>1?' codes défaut trouvés':' code défaut trouvé'));$('bzl').innerHTML=r.html;$('bzm').textContent=r.n>0?'Touchez un code pour chercher la réparation.':'';$('bzc').hidden=false;return}
   if(ok){$('bzo').hidden=false;$('bzt').textContent=r?'Aucun code défaut':'Terminé';if(r)$('bzm').textContent='Aucun code défaut enregistré.';bzTimer=setTimeout(()=>{$('bz').hidden=true},r?2500:1500)}
@@ -290,7 +309,7 @@ async function reinit(){for(const c of['ATZ','ATE0','ATL0','ATS0','ATH0','ATSP0'
 const scan=()=>pausedS('Scan des modules',async()=>{
   scanning=true;$('bs').textContent='Arrêter le scan';const out=$('mods');out.innerHTML='';
   try{
-    for(const c of['ATSP'+protoSel(),'ATH1','ATCM000','ATCF000','ATST19'])await send(c,4000);
+    for(const c of['ATSP'+protoSel(),'ATH1','ATCM000','ATCF000','ATST40'])await send(c,4000);
     for(let i=0x600;i<=0x7FF&&scanning;i++){
       const id=i.toString(16).toUpperCase();{const m='Test de '+id+' sur 7FF';$('sp').textContent=m;$('bzm').textContent=m}
       await send('ATSH'+id,3000);
@@ -371,8 +390,8 @@ let curProto='';
 const protoSel=()=>$('pr').value||(curProto==='6'||curProto==='8'?curProto:'6');
 const PROTO={'1':'SAE J1850 PWM','2':'SAE J1850 VPW','3':'ISO 9141-2','4':'ISO 14230 KWP (init lente)','5':'ISO 14230 KWP (init rapide)','6':'CAN 11 bits, 500 kb/s','7':'CAN 29 bits, 500 kb/s','8':'CAN 11 bits, 250 kb/s','9':'CAN 29 bits, 250 kb/s'};
 const codesAll=(r,h=0x43)=>{const out=[];for(const l of r.replace(/SEARCHING\.\.\.|BUS INIT[^\r\n]*/g,'').split(/[\r\n]+/)){if(!l.trim())continue;for(const c of codesFrom(l,h))if(!out.includes(c))out.push(c)}return out};
-const MODN={'7E0':'Moteur','7E1':'Boîte de vitesses','731':'BPGA (boîtier batterie)','752':'BSI (boîtier de servitude)','74C':'Combiné / écran','6A8':'Calculateur moteur','6AD':'ABS / ESP','6B5':'Direction assistée','6A9':'Boîte de vitesses','744':'Airbag','75F':'Combiné'};
-const PSA=[['6A8','688'],['6AD','68D'],['6B5','695'],['6A9','689'],['744','644'],['75F','65F'],['752','652'],['731','711'],['74C','64C']];
+const MODN={'7E0':'Moteur','7E1':'Boîte de vitesses','731':'BPGA (boîtier batterie)','752':'BSI (boîtier de servitude)','74C':'Combiné / écran','6A8':'Calculateur moteur','6AD':'ABS / ESP','6B5':'Direction assistée','6A9':'Boîte de vitesses','744':'Airbag','75F':'Combiné','6B6':'Radar / caméra avant (alerte collision)','75D':'Aide au stationnement','74F':'Module 74F (caméra / vision)','762':'AFIL (franchissement de ligne)','749':'Détection de choc piéton'};
+const PSA=[['6A8','688'],['6AD','68D'],['6B5','695'],['6A9','689'],['744','644'],['75F','65F'],['6B6','696'],['75D','65D'],['74F','64F'],['762','662'],['749','649'],['752','652'],['731','711'],['74C','64C']];
 const KNOWN=[0x731,0x752,0x74C];
 function payload(raw){
   const L=raw.replace(/SEARCHING\.\.\.|BUS INIT[^\r\n]*/g,'').split(/[\r\n]+/).map(x=>x.trim()).filter(Boolean);
@@ -392,12 +411,14 @@ async function modDtc(t,r){
   await lnk(t,r);
   let p=payload(await send('1902FF',15000));
   if(p[0]===0x59){const o=[];for(let k=3;k+3<p.length;k+=4){const rec=p.slice(k,k+4);if(padRec(rec))continue;if(!rec[0]&&!rec[1]&&!rec[2])continue;const st=rec[3];o.push({c:decode([rec[0],rec[1]]),x:hx([rec[2]]),tag:st&1?'actif':st&4&&!(st&8)?'en attente':'archivé'})}return{ok:1,codes:o}}
+  if(p[0]===0x7F&&p[2]!==0x78){try{await send('1003',8000);p=payload(await send('1902FF',15000));
+    if(p[0]===0x59){const o=[];for(let k=3;k+3<p.length;k+=4){const rec=p.slice(k,k+4);if(padRec(rec))continue;if(!rec[0]&&!rec[1]&&!rec[2])continue;const st=rec[3];o.push({c:decode([rec[0],rec[1]]),x:hx([rec[2]]),tag:st&1?'actif':st&4&&!(st&8)?'en attente':'archivé'})}return{ok:1,codes:o}}}catch(e){}}
   const n1=p[0]===0x7F?p[2]:null;
   p=payload(await send('1800FF00',15000));
   if(p[0]===0x58){const o=[];for(let k=2;k+2<p.length&&o.length<(p[1]||99);k+=3){const rec=p.slice(k,k+3);if(padRec(rec))continue;o.push({c:decode([rec[0],rec[1]]),x:hx([rec[2]])})}return{ok:1,codes:o}}
   return{ok:0,nrc:n1!=null?hx([n1]):(p[0]===0x7F?hx([p[2]]):'')}}
 const readAll=()=>pausedS('Lecture de tous les défauts',async()=>{
-  const mods=[],found=[];let total=0;logBuf.length=0;log('=== Lecture v11 ===');
+  const mods=[],found=[];let total=0;logBuf.length=0;log('=== Lecture v13 ===');
   const ph=(t,m)=>{$('bzt').textContent=t;$('bzm').textContent=m};
   /* 1. détection du réseau puis moteur et calculateurs OBD standard */
   ph('Détection du réseau','Recherche du protocole de la voiture…');
@@ -434,7 +455,7 @@ const readAll=()=>pausedS('Lecture de tous les défauts',async()=>{
   }catch(e){log(e.message)}
   /* 2b. recherche des autres modules */
   if(can11)try{
-    for(const c of['ATAR','ATSP'+protoSel(),'ATH1','ATCM000','ATCF000','ATST19']){const rr=await send(c,4000);if(/\?/.test(rr))log(c+' non accepté par l’adaptateur')}
+    for(const c of['ATAR','ATSP'+protoSel(),'ATH1','ATCM000','ATCF000','ATST40']){const rr=await send(c,4000);if(/\?/.test(rr))log(c+' non accepté par l’adaptateur')}
     const ids=KNOWN.slice();for(let i=0x700;i<=0x7FF;i++)if(!KNOWN.includes(i)&&!(i>=0x7E0&&i<=0x7EF)&&i!==0x7DF)ids.push(i);
     if($('ext').checked)for(let i=0x600;i<=0x6FF;i++)ids.push(i);
     for(let k=0;k<ids.length&&scanning;k++){
@@ -471,7 +492,7 @@ const readAll=()=>pausedS('Lecture de tous les défauts',async()=>{
   const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
   html+='<details style="margin-top:10px"><summary>Détails techniques</summary><pre style="white-space:pre-wrap;font-size:12px;color:var(--mu);margin:6px 0">'+esc(logBuf.slice(-80).join('\n'))+'</pre></details>';
   $('dtc').innerHTML='<p class="m">'+title+(stopped?' (scan arrêté)':'')+'</p>'+html;
-  bzOut={n:total,html,show:1,title};
+  bzOut={n:total,html,show:1,title};lastMods=mods.filter(m=>m.rx).map(m=>({t:m.id,r:m.rx,name:m.name}));
   log(title);
   await reinit()});
 $('bl').onclick=readAll;
